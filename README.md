@@ -32,24 +32,26 @@ new PowerShell window (or run `. $PROFILE`) and `ff` is available.
 
 ## Usage
 ```powershell
-ff                 # pick a saved location from an interactive menu
-ff save            # save the current directory under its folder name
-ff save <name>     # save the current directory under <name>
-ff <name>          # jump to the directory saved as <name>
-ff go <name>       # jump to the directory saved as <name> (explicit form)
-ff remove          # pick one or more saved locations to remove from a menu
-ff remove <name>   # remove a saved location
-ff list            # list all saved locations, alphabetically
-ff menu            # pick a saved location from an interactive menu
-ff install         # copy fast-folder to a permanent location and wire up your PowerShell profile
+ff                     # pick a saved location from an interactive menu
+ff save                # save the current directory under its folder name
+ff save <name>         # save the current directory under <name>
+ff <name>              # jump to the directory saved as <name>
+ff go <name>           # jump to the directory saved as <name> (explicit form)
+ff remove              # pick one or more saved locations to remove from a menu
+ff remove <name>       # remove a saved location
+ff rename              # pick a saved location from a menu and give it a new name
+ff rename <old> <new>  # rename a saved location
+ff list                # list all saved locations, alphabetically
+ff menu                # pick a saved location from an interactive menu
+ff install             # copy fast-folder to a permanent location and wire up your PowerShell profile
 ```
 
-`save`, `remove`, `list`, `menu`, `go`, and `install` are reserved words and
+`save`, `remove`, `rename`, `list`, `menu`, `go`, and `install` are reserved words and
 cannot be used as location names.
 
 ### Fuzzy name matching
-You don't have to type a saved name exactly. `ff <name>` and `ff remove <name>`
-score every saved name against what you typed and pick the best one, so partial
+You don't have to type a saved name exactly. `ff <name>`, `ff remove <name>` and
+`ff rename <name>` score every saved name against what you typed and pick the best one, so partial
 names, wrong casing, and typos all work. When several names tie, you get a menu
 to pick from — except when they all point at the same folder, in which case
 `ff <name>` just jumps there.

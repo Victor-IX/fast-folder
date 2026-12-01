@@ -14,7 +14,7 @@ from installer import is_launched_by_double_click
 from matching import ambiguous_matches, is_clear_winner, rank
 from storage import load_locations, save_locations
 
-RESERVED_NAMES = {"save", "remove", "list", "menu", "go", "install"}
+RESERVED_NAMES = {"save", "remove", "rename", "list", "menu", "go", "install"}
 
 app = typer.Typer(
     add_completion=False,
@@ -133,6 +133,46 @@ def remove(name: str = typer.Argument(None)) -> None:
     del locations[resolved]
     save_locations(locations)
     typer.echo(f"Removed '{resolved}'.")
+
+
+@app.command()
+def rename(old: str = typer.Argument(None), new: str = typer.Argument(None)) -> None:
+    """Rename the saved location OLD to NEW. Prompts for whichever is omitted."""
+    locations = load_locations()
+    if not locations:
+        typer.echo("No locations saved yet. Use 'ff save <name>' to add one.")
+        return
+
+    if old is None:
+        old = questionary.select("Rename which location?", choices=location_choices(locations)).ask()
+        if old is None:
+            raise typer.Exit(0)
+    else:
+        old = resolve_name(old, locations)
+
+    if new is None:
+        new = questionary.text(f"New name for '{old}':", default=old).ask()
+        if not new:
+            raise typer.Exit(0)
+    new = new.strip()
+
+    if new == old:
+        typer.echo("Name unchanged.")
+        return
+
+    if new in RESERVED_NAMES:
+        typer.echo(f"'{new}' is a reserved command name, pick another.", err=True)
+        raise typer.Exit(1)
+
+    if new in locations:
+        overwrite = typer.confirm(f"'{new}' already points to {locations[new]}. Overwrite?")
+        if not overwrite:
+            typer.echo("Cancelled.")
+            raise typer.Exit(0)
+
+    locations[new] = locations.pop(old)
+    save_locations(locations)
+    typer.echo(f"Renamed '{old}' -> '{new}'.")
 
 
 @app.command(name="list")
