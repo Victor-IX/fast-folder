@@ -39,8 +39,9 @@ ff <name>              # jump to the directory saved as <name>
 ff go <name>           # jump to the directory saved as <name> (explicit form)
 ff remove              # pick one or more saved locations to remove from a menu
 ff remove <name>       # remove a saved location
-ff rename              # pick a saved location from a menu and give it a new name
-ff rename <old> <new>  # rename a saved location
+ff rename              # pick a saved location from a menu and enter a new name (empty = folder name)
+ff rename <old>        # prompt for a new name (empty = folder name)
+ff rename <old> <new>  # rename a saved location to <new>
 ff list                # list all saved locations, alphabetically
 ff menu                # pick a saved location from an interactive menu
 ff install             # copy fast-folder to a permanent location and wire up your PowerShell profile

@@ -137,7 +137,7 @@ def remove(name: str = typer.Argument(None)) -> None:
 
 @app.command()
 def rename(old: str = typer.Argument(None), new: str = typer.Argument(None)) -> None:
-    """Rename the saved location OLD to NEW. Prompts for whichever is omitted."""
+    """Rename the saved location OLD to NEW. Prompts for NEW when omitted; an empty answer uses the folder name."""
     locations = load_locations()
     if not locations:
         typer.echo("No locations saved yet. Use 'ff save <name>' to add one.")
@@ -151,10 +151,15 @@ def rename(old: str = typer.Argument(None), new: str = typer.Argument(None)) -> 
         old = resolve_name(old, locations)
 
     if new is None:
-        new = questionary.text(f"New name for '{old}':", default=old).ask()
-        if not new:
+        folder_name = Path(locations[old]).name
+        hint = f" (leave empty for '{folder_name}')" if folder_name else ""
+        new = questionary.text(f"New name for '{old}'{hint}:").ask()
+        if new is None:
             raise typer.Exit(0)
-    new = new.strip()
+        new = new.strip() or folder_name
+        if not new:
+            typer.echo(f"'{locations[old]}' has no folder name to use, pass a new name.", err=True)
+            raise typer.Exit(1)
 
     if new == old:
         typer.echo("Name unchanged.")
