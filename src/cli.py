@@ -90,10 +90,40 @@ def save(name: str = typer.Argument(None)) -> None:
     typer.echo(f"Saved '{name}' -> {current_path}")
 
 
+def location_choices(locations: dict[str, str]) -> list[questionary.Choice]:
+    """One menu entry per saved location, alphabetically."""
+    return [questionary.Choice(title=f"{name}  ->  {locations[name]}", value=name) for name in sorted_names(locations)]
+
+
+def remove_from_menu(locations: dict[str, str]) -> None:
+    """Let the user tick any number of saved locations and remove them."""
+    if not locations:
+        typer.echo("No locations saved yet. Use 'ff save <name>' to add one.")
+        return
+
+    selected = questionary.checkbox(
+        "Select locations to remove (space to toggle, enter to confirm):",
+        choices=location_choices(locations),
+    ).ask()
+    if not selected:
+        typer.echo("Nothing removed.")
+        raise typer.Exit(0)
+
+    for name in selected:
+        del locations[name]
+    save_locations(locations)
+    for name in selected:
+        typer.echo(f"Removed '{name}'.")
+
+
 @app.command()
-def remove(name: str) -> None:
-    """Remove a saved location by NAME."""
+def remove(name: str = typer.Argument(None)) -> None:
+    """Remove a saved location by NAME, or pick several from a menu when NAME is omitted."""
     locations = load_locations()
+    if name is None:
+        remove_from_menu(locations)
+        return
+
     resolved = resolve_name(name, locations)
 
     if resolved != name and not typer.confirm(f"Remove '{resolved}' ({locations[resolved]})?"):
@@ -128,10 +158,7 @@ def menu() -> None:
         typer.echo("No locations saved yet. Use 'ff save <name>' to add one.")
         return
 
-    choices = [
-        questionary.Choice(title=f"{name}  ->  {locations[name]}", value=name) for name in sorted_names(locations)
-    ]
-    selected = questionary.select("Jump to:", choices=choices).ask()
+    selected = questionary.select("Jump to:", choices=location_choices(locations)).ask()
     if selected is None:
         raise typer.Exit(0)
 
