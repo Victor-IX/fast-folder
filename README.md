@@ -35,6 +35,7 @@ new PowerShell window (or run `. $PROFILE`) and `ff` is available.
 ff                     # pick a saved location from an interactive menu
 ff save                # save the current directory under its folder name
 ff save <name>         # save the current directory under <name>
+ff save --all          # save every subfolder under its folder name (-a for short), skipping ones already saved
 ff <name>              # jump to the directory saved as <name>
 ff go <name>           # jump to the directory saved as <name> (explicit form)
 ff remove              # pick one or more saved locations to remove from a menu

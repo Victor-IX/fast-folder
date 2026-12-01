@@ -65,9 +65,49 @@ def resolve_name(query: str, locations: dict[str, str], *, path_only: bool = Fal
     return selected
 
 
+def save_all_subfolders() -> None:
+    """Save every subfolder of the current directory under its folder name, skipping ones already saved."""
+    locations = load_locations()
+    saved_paths = {os.path.normcase(os.path.normpath(path)) for path in locations.values()}
+    subfolders = sorted((entry for entry in Path.cwd().iterdir() if entry.is_dir()), key=lambda entry: entry.name.lower())
+
+    added: list[str] = []
+    for folder in subfolders:
+        path = str(folder)
+        name = folder.name
+        if os.path.normcase(os.path.normpath(path)) in saved_paths:
+            continue
+        if name in RESERVED_NAMES:
+            typer.echo(f"Skipped {path}: '{name}' is a reserved command name.", err=True)
+            continue
+        if name in locations:
+            typer.echo(f"Skipped {path}: '{name}' already points to {locations[name]}.", err=True)
+            continue
+        locations[name] = path
+        added.append(name)
+
+    if not added:
+        typer.echo("No new folders to save.")
+        return
+
+    save_locations(locations)
+    for name in added:
+        typer.echo(f"Saved '{name}' -> {locations[name]}")
+
+
 @app.command()
-def save(name: str = typer.Argument(None)) -> None:
+def save(
+    name: str = typer.Argument(None),
+    all_folders: bool = typer.Option(False, "--all", "-a", help="Save every subfolder under its folder name."),
+) -> None:
     """Save the current directory under NAME. Defaults to the current folder's name."""
+    if all_folders:
+        if name is not None:
+            typer.echo("'--all' saves subfolders under their own names, so it doesn't take a NAME.", err=True)
+            raise typer.Exit(1)
+        save_all_subfolders()
+        return
+
     current_path = str(Path.cwd())
 
     if name is None:

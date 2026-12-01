@@ -1,10 +1,9 @@
 # fast-folder shell integration for PowerShell.
 
 function ff {
-    param(
-        [Parameter(ValueFromRemainingArguments = $true)]
-        [string[]]$Arguments
-    )
+    # Plain $args rather than a param block, so flags like -a reach fast-folder
+    # instead of being bound to a PowerShell parameter.
+    $Arguments = $args
 
     $ProjectPath = Split-Path -Parent $PSScriptRoot
     $HandoffFile = Join-Path $env:USERPROFILE ".ff\.last_target"
